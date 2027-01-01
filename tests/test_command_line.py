@@ -75,6 +75,17 @@ def test_start_clones_and_prepares_the_environment(
     assert port_folder.port_json_path(port).is_file()
 
 
+def test_start_prepares_a_relative_port_folder(
+    tmp_path: Path, licensed_repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    port = Path("ports/tiny")
+
+    assert main(["start", str(licensed_repository), "HEAD", str(port)]) == 0
+    assert (port_folder.original_source_folder(port) / "tiny_package" / "words.py").is_file()
+    assert port_folder.venv_python(port).is_file()
+
+
 def test_failed_environment_removes_port_folder(
     tmp_path: Path, licensed_repository: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
