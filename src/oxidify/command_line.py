@@ -259,6 +259,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(arguments: list[str]) -> int:
     parsed = build_parser().parse_args(arguments)
+    # Adapter subprocesses change working directory, but the port is relative to the caller.
+    parsed.port = parsed.port.absolute()
     if parsed.command == "start":
         parsed.test_path = parsed.test_path or ["tests"]
         parsed.test_requirement = parsed.test_requirement or ["pytest"]
